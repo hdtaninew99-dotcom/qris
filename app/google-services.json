@@ -104,6 +104,14 @@
           }
         },
         {
+          "client_id": "249764349810-7iucf0io3tie6tikegd9oah800sjafle.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.hdtani.pknvrm",
+            "certificate_hash": "bf075f075d1b49948ffaf218ddec6565d89ec683"
+          }
+        },
+        {
           "client_id": "249764349810-9lp9ddm1p7f5v8k9psjgtf8fshc5sfdv.apps.googleusercontent.com",
           "client_type": 3
         }
