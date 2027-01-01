@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">HD TANI</string>
+    <string name="brand_tagline">Mitra Tani Maju &amp; Sejahtera</string>
+    <string name="farmer_form_title">Pendaftaran Petani</string>
+    <string name="farmer_form_subtitle">Isi data singkat di bawah ini. Tanpa login, gratis, dan aman bersama HD TANI.</string>
+    <string name="admin_portal_title">Panel Admin HD TANI</string>
+    <string name="admin_login_subtitle">Masuk menggunakan akun Google resmi admin untuk melihat, mengelola data petani, dan mengunduh kode QR.</string>
+    <string name="google_sign_in">Masuk dengan Google</string>
+    <string name="submit_registration">SIMPAN PENDAFTARAN</string>
+    <string name="consent_text">Saya menyetujui data ini disimpan dan digunakan oleh HD TANI untuk informasi serta penawaran pertanian. Saya berhak meminta data saya dihapus kapan saja.</string>
+    <string name="follow_title">Ikuti Akun Resmi HD TANI</string>
+    <string name="follow_subtitle">Dapatkan tips tanam, promo benih, dan info panen terbaru setiap hari.</string>
+    <string name="qr_default_url">https://ais-pre-czhhr3hp2cnfg5h47w6k6n-1049475207652.asia-northeast1.run.app</string>
+    <string name="cd_hero_banner">Hamparan sawah hijau subur HD TANI saat matahari terbit</string>
+    <string name="cd_success_illustration">Ilustrasi panen padi emas dan tunas hijau HD TANI</string>
+    <string name="cd_admin_button">Buka Halaman Admin</string>
+    <string name="cd_back_button">Kembali</string>
+    <string name="cd_qr_code">Kode QR Pendaftaran Petani HD TANI</string>
+    <string name="cd_export_csv">Ekspor data petani ke CSV Excel</string>
+    <string name="cd_sign_out">Keluar dari akun admin</string>
+</resources>

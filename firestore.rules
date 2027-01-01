@@ -1,0 +1,179 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny all access.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email == 'hdtaninew99@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPhoneId(phoneId) {
+      return phoneId is string &&
+        phoneId.matches('^628[0-9]{8,13}$');
+    }
+
+    function isValidLandUnit(unit) {
+      return unit in [
+        'Hektar (ha)',
+        'Meter Persegi (m²)',
+        'Are',
+        'Tumbak',
+        'Bata',
+        'Rante'
+      ];
+    }
+
+    function isValidFarmer(data) {
+      return data.fullName is string &&
+        data.fullName.size() >= 2 &&
+        data.fullName.size() <= 100 &&
+        data.whatsapp is string &&
+        data.whatsapp.matches('^628[0-9]{8,13}$') &&
+        data.village is string &&
+        data.village.size() >= 2 &&
+        data.village.size() <= 80 &&
+        data.district is string &&
+        data.district.size() >= 2 &&
+        data.district.size() <= 80 &&
+        data.regency is string &&
+        data.regency.size() >= 2 &&
+        data.regency.size() <= 80 &&
+        data.province is string &&
+        data.province.size() >= 2 &&
+        data.province.size() <= 80 &&
+        data.commodities is list &&
+        data.commodities.size() >= 1 &&
+        data.commodities.size() <= 15 &&
+        data.commodities[0] is string &&
+        data.commodities[0].size() >= 1 &&
+        data.commodities[0].size() <= 60 &&
+        (!('otherCommodity' in data) || (data.otherCommodity is string && data.otherCommodity.size() <= 120)) &&
+        data.landArea is number &&
+        data.landArea > 0 &&
+        data.landArea <= 1000000 &&
+        isValidLandUnit(data.landUnit) &&
+        data.consentAccepted == true &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    function isValidSetting(data) {
+      return data.registrationUrl is string &&
+        data.registrationUrl.size() >= 8 &&
+        data.registrationUrl.size() <= 500 &&
+        data.registrationUrl.matches('^https?://.+') &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    // Koleksi pendaftaran petani HD TANI.
+    // Publik hanya boleh CREATE dokumen baru dengan ID = nomor WhatsApp ter-normalisasi
+    // (mencegah duplikat secara atomik di sisi server tanpa membuka akses baca publik).
+    // Hanya admin terverifikasi (hdtaninew99@gmail.com) yang boleh membaca, mengubah, dan menghapus.
+    match /farmers/{phoneId} {
+      allow get: if isAdmin() && isValidPhoneId(phoneId);
+      allow list: if isAdmin();
+
+      allow create: if isValidPhoneId(phoneId) &&
+        incoming().whatsapp == phoneId &&
+        incoming().keys().hasAll([
+          'fullName',
+          'whatsapp',
+          'village',
+          'district',
+          'regency',
+          'province',
+          'commodities',
+          'landArea',
+          'landUnit',
+          'consentAccepted',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'fullName',
+          'whatsapp',
+          'village',
+          'district',
+          'regency',
+          'province',
+          'commodities',
+          'otherCommodity',
+          'landArea',
+          'landUnit',
+          'consentAccepted',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidFarmer(incoming());
+
+      allow update: if isAdmin() &&
+        isValidPhoneId(phoneId) &&
+        isValidFarmer(incoming()) &&
+        incoming().whatsapp == existing().whatsapp &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName',
+          'village',
+          'district',
+          'regency',
+          'province',
+          'commodities',
+          'otherCommodity',
+          'landArea',
+          'landUnit',
+          'consentAccepted',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidPhoneId(phoneId);
+    }
+
+    // Pengaturan URL halaman pendaftaran untuk Kode QR (khusus admin).
+    match /settings/{settingId} {
+      allow get: if isAdmin() && isValidId(settingId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(settingId) &&
+        incoming().keys().hasAll(['registrationUrl', 'updatedAt']) &&
+        incoming().keys().hasOnly(['registrationUrl', 'updatedAt']) &&
+        isValidSetting(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(settingId) &&
+        isValidSetting(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['registrationUrl', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "FarmerRegistration": {
+      "title": "FarmerRegistration",
+      "description": "Data pendaftaran petani HD TANI yang disimpan permanen di Firestore dengan ID dokumen berupa nomor WhatsApp yang dinormalisasi (contoh: 6281234567890) untuk mencegah data ganda tanpa izin baca publik.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "description": "Nama lengkap petani (wajib, 2-100 karakter)."
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Nomor WhatsApp yang dinormalisasi ke format Indonesia 628... (wajib, 10-15 digit, sama dengan document ID)."
+        },
+        "village": {
+          "type": "string",
+          "description": "Nama desa/kelurahan (wajib, 2-80 karakter)."
+        },
+        "district": {
+          "type": "string",
+          "description": "Nama kecamatan (wajib, 2-80 karakter)."
+        },
+        "regency": {
+          "type": "string",
+          "description": "Nama kabupaten/kota (wajib, 2-80 karakter)."
+        },
+        "province": {
+          "type": "string",
+          "description": "Nama provinsi (wajib, 2-80 karakter)."
+        },
+        "commodities": {
+          "type": "array",
+          "description": "Daftar komoditas yang ditanam (minimal 1, maksimal 15 item)."
+        },
+        "otherCommodity": {
+          "type": "string",
+          "description": "Komoditas tambahan jika memilih Lainnya (opsional, maksimal 120 karakter)."
+        },
+        "landArea": {
+          "type": "number",
+          "description": "Luas lahan petani (wajib, angka positif)."
+        },
+        "landUnit": {
+          "type": "string",
+          "enum": ["Hektar (ha)", "Meter Persegi (m²)", "Are", "Tumbak", "Bata", "Rante"],
+          "description": "Satuan luas lahan."
+        },
+        "consentAccepted": {
+          "type": "boolean",
+          "description": "Persetujuan penyimpanan dan penggunaan data oleh HD TANI serta hak hapus data (wajib bernilai true)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pendaftaran (diisi via FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir (diisi via FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "fullName",
+        "whatsapp",
+        "village",
+        "district",
+        "regency",
+        "province",
+        "commodities",
+        "landArea",
+        "landUnit",
+        "consentAccepted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppSetting": {
+      "title": "AppSetting",
+      "description": "Pengaturan aplikasi admin HD TANI seperti URL pendaftaran untuk kode QR.",
+      "type": "object",
+      "properties": {
+        "registrationUrl": {
+          "type": "string",
+          "description": "URL publik halaman pendaftaran petani yang disematkan pada kode QR."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan URL terakhir (diisi via FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["registrationUrl", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/farmers/{phoneId}": {
+      "schema": { "$ref": "#/entities/FarmerRegistration" },
+      "description": "Koleksi pendaftaran petani. Publik hanya boleh membuat dokumen baru jika phoneId belum terdaftar dan valid. Hanya admin hdtaninew99@gmail.com yang dapat membaca, mengubah, dan menghapus."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSetting" },
+      "description": "Pengaturan URL kode QR milik admin. Hanya admin hdtaninew99@gmail.com yang dapat membaca, membuat, mengubah, dan menghapus."
+    }
+  }
+}

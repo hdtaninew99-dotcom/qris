@@ -1,0 +1,6 @@
+{
+  "name": "HD TANI",
+  "description": "Aplikasi pendaftaran petani HD TANI dengan formulir mudah, penyimpanan Firebase Firestore, dashboard admin, ekspor CSV, dan generator kode QR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
